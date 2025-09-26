@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>"Экология профессий</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#ffffff;
+      --text:#0f172a;
+      --muted:#6b7280;
+      --border:#e5e7eb;
+      --accent:#111827;
+      --hover:#f8fafc;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font-family:'Montserrat', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      line-height:1.45;
+    }
+    .container{
+      max-width:1100px;
+      margin:32px auto;
+      padding:0 16px 40px;
+    }
+    header h1{
+      font-size:20px;
+      font-weight:600;
+      margin:0 0 8px;
+      letter-spacing:.2px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:14px;
+      margin-bottom:16px;
+    }
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:16px 0 20px;
+    }
+    button{
+      font-family:inherit;
+      font-size:14px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--accent);
+      padding:8px 12px;
+      border-radius:8px;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+    button:hover{ background:var(--hover); }
+    button.primary{
+      border-color:var(--accent);
+      background:var(--accent);
+      color:#fff;
+    }
+    button.ghost{
+      background:transparent;
+    }
+    .limit-note{
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    /* Cards */
+    .cards{
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+    .card{
+      border:1px solid var(--border);
+      border-radius:12px;
+      background:#fff;
+      padding:14px 14px 12px;
+      break-inside:avoid;
+    }
+    .card-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .title{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      font-weight:600;
+    }
+    .badge{
+      font-weight:600;
+      font-size:12px;
+      color:#fff;
+      background:var(--accent);
+      padding:3px 8px;
+      border-radius:999px;
+    }
+    .card-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .table-wrap{
+      overflow-x:auto;
+      border:1px solid var(--border);
+      border-radius:10px;
+      background:#fff;
+    }
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0;
+      min-width:860px;
+    }
+    thead th{
+      position:sticky;
+      top:0;
+      background:#fff;
+      z-index:1;
+    }
+    th, td{
+      border-bottom:1px solid var(--border);
+      border-right:1px solid var(--border);
+      padding:10px 10px;
+      text-align:left;
+      vertical-align:top;
+    }
+    th:first-child, td:first-child{ border-left:none; }
+    tr:last-child td, tr:last-child th{ border-bottom:none; }
+
+    /* Editable cells */
+    .editable{
+      outline:none;
+      cursor:text;
+      min-height:24px;
+      white-space:pre-wrap;
+    }
+    .editable:focus{
+      box-shadow: inset 0 -2px 0 0 var(--accent);
+    }
+    [contenteditable][data-placeholder]:empty:before{
+      content: attr(data-placeholder);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .editable.cell{ min-height:40px; }
+    .profession{
+      min-width:220px;
+      padding:2px 0;
+    }
+
+    .notes{
+      margin-top:14px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    /* Print */
+    @media print{
+      .no-print{ display:none !important; }
+      .container{ max-width:none; margin:0; padding:0; }
+      header{ margin-bottom:6mm; }
+      .table-wrap{ border:1px solid #bbb; border-radius:0; overflow:visible; }
+      table{ font-size:11pt; }
+      .card{ page-break-inside:avoid; }
+      tr{ break-inside:avoid; page-break-inside:avoid; }
+      @page{ size:A4 portrait; margin:12mm; }
+      body{ background:#fff; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Упражнение: профессии — возможности и ограничения</h1>
+      <div class="sub">
+        Инструкция: выберите от 1 до 3 интересующих вас профессий. Воспользуйтесь Упражнением № 9 и
+        распишите для каждой профессии возможности и ограничения с точки зрения ваших элементов стиля жизни.
+      </div>
+      <div class="actions no-print">
+        <button id="addCardBtn">Добавить профессию</button>
+        <button class="primary" id="printBtn">Скачать PDF</button>
+        <button id="resetAllBtn" class="ghost" title="Очистить все данные">Сбросить всё</button>
+        <span class="limit-note">Максимум 3 профессии</span>
+      </div>
+    </header>
+
+    <div id="cards" class="cards">
+      <!-- Карточки профессий будут добавляться скриптом -->
+    </div>
+
+    <p class="notes">
+      Подсказка: в графе «Элемент стиля жизни» укажите ваши критерии (например, баланс работа/жизнь, доход, график, удалёнка, командировки, развитие и т. п.).
+    </p>
+  </div>
+
+  <template id="rowTemplate">
+    <tr>
+      <td>
+        <div class="editable cell" contenteditable="true" role="textbox"
+             aria-label="Элемент стиля жизни"
+             data-placeholder="Напр.: баланс работа/жизнь"></div>
+      </td>
+      <td>
+        <div class="editable cell" contenteditable="true" role="textbox"
+             aria-label="Возможности"
+             data-placeholder="Что эта профессия позволяет с точки зрения этого элемента?"></div>
+      </td>
+      <td>
+        <div class="editable cell" contenteditable="true" role="textbox"
+             aria-label="Ограничения"
+             data-placeholder="Что может ограничивать? Какие компромиссы?"></div>
+      </td>
+    </tr>
+  </template>
+
+  <template id="cardTemplate">
+    <section class="card">
+      <div class="card-head">
+        <div class="title">
+          <span class="badge"></span>
+          Профессия:
+          <div class="editable profession" contenteditable="true" role="textbox"
+               aria-label="Название профессии"
+               data-placeholder="Например: дата-аналитик"></div>
+        </div>
+        <div class="card-actions no-print">
+          <button class="addRowBtn">Добавить строку</button>
+          <button class="removeCardBtn" title="Удалить эту профессию">Удалить</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Возможности и ограничения по элементам стиля жизни">
+          <thead>
+            <tr>
+              <th style="min-width:260px;">Элемент стиля жизни</th>
+              <th style="min-width:300px;">Возможности</th>
+              <th style="min-width:300px;">Ограничения</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </template>
+
+  <script>
+    const MAX_CARDS = 3;
+    const cardsContainer = document.getElementById('cards');
+    const addCardBtn = document.getElementById('addCardBtn');
+
+    function createRow() {
+      return document.getElementById('rowTemplate').content.firstElementChild.cloneNode(true);
+    }
+
+    function addRowToCard(card) {
+      const tbody = card.querySelector('tbody');
+      tbody.appendChild(createRow());
+    }
+
+    function updateBadges() {
+      [...cardsContainer.children].forEach((card, i) => {
+        card.querySelector('.badge').textContent = `Профессия ${i + 1}`;
+      });
+      addCardBtn.disabled = cardsContainer.children.length >= MAX_CARDS;
+    }
+
+    function createCard() {
+      const node = document.getElementById('cardTemplate').content.firstElementChild.cloneNode(true);
+
+      // Начальные строки
+      for (let i = 0; i < 6; i++) addRowToCard(node);
+
+      // Кнопки внутри карточки
+      node.querySelector('.addRowBtn').addEventListener('click', () => addRowToCard(node));
+      node.querySelector('.removeCardBtn').addEventListener('click', () => {
+        const total = cardsContainer.children.length;
+        if (total > 1) {
+          node.remove();
+          updateBadges();
+        } else {
+          // Если карточка одна — просто очистить поля
+          node.querySelectorAll('[contenteditable]').forEach(el => el.textContent = '');
+          const tbody = node.querySelector('tbody');
+          tbody.innerHTML = '';
+          for (let i = 0; i < 6; i++) addRowToCard(node);
+        }
+      });
+
+      return node;
+    }
+
+    function addCard() {
+      if (cardsContainer.children.length >= MAX_CARDS) return;
+      const card = createCard();
+      cardsContainer.appendChild(card);
+      updateBadges();
+    }
+
+    // Инициализация
+    addCard(); // старт с одной карточки
+
+    // Верхние кнопки
+    addCardBtn.addEventListener('click', addCard);
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      cardsContainer.innerHTML = '';
+      addCard();
+    });
+  </script>
+</body>
+</html>
